@@ -38,6 +38,11 @@ jobs:
           test -n "$(find upload -name 'luci-app-bandix-plus*.apk' -print -quit)"
           test -n "$(find upload -name 'luci-i18n-bandix-plus-zh-cn*.apk' -print -quit)"
           cd upload
+          # GitHub normalizes '~' in release asset names. Match that before hashing.
+          for file in *.apk; do
+            normalized="${file//~/.}"
+            if [ "$file" != "$normalized" ]; then mv -- "$file" "$normalized"; fi
+          done
           sha256sum *.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
