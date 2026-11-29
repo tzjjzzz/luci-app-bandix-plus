@@ -5,6 +5,7 @@
 			"ubus": {
 				"luci.bandix_plus": [
 					"getHealth",
+                    "getCollectionStatus",
 					"getSnapshot",
 					"getOverview",
 					"getDevices",
@@ -27,6 +28,7 @@
 			"ubus": {
 				"luci.bandix_plus": [
 					"getHealth",
+                    "getCollectionStatus",
 					"getSnapshot",
 					"getOverview",
 					"getDevices",

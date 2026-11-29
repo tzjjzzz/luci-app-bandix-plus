@@ -1,0 +1,14 @@
+name: Selective offload UI tests
+on:
+  push:
+    branches: [feature/selective-offload]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/*.test.mjs
+      - run: sh -n luci-app-bandix-plus/root/usr/libexec/rpcd/luci.bandix_plus

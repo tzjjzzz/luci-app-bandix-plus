@@ -6,6 +6,7 @@
 'require rpc';
 'require tools.widgets as widgets';
 
+var callCollectionStatus = rpc.declare({ object: 'luci.bandix_plus', method: 'getCollectionStatus', expect: {} });
 var callRestartService = rpc.declare({ object: 'luci.bandix_plus', method: 'restartService', expect: {} });
 var callGetVersion = rpc.declare({ object: 'luci.bandix_plus', method: 'getVersion', expect: {} });
 var callCheckUpdate = rpc.declare({ object: 'luci.bandix_plus', method: 'checkUpdate', expect: {} });
@@ -16,6 +17,7 @@ return view.extend({
 		return Promise.all([
 			uci.load('bandix_plus'),
 			uci.load('network'),
+            callCollectionStatus().then(function (result) { self.collectionStatus = result && result.data; }).catch(function () {}),
 			callGetVersion().then(function (result) {
 				self.versionInfo = result || {};
 				return result;
@@ -53,6 +55,30 @@ return view.extend({
 		o.nobridges = false;
 		o.nocreate = true;
 		o.rmempty = false;
+
+        o = s.option(form.Flag, 'auto_no_offload', _('Automatically exclude rate-limited traffic from offload'), _('Apply active interface and device limits through the CPU. Existing connections of newly excluded devices are interrupted. Firewall changes are reconciled every 5 seconds.'));
+        o.default = '0';
+        o.rmempty = false;
+
+        o = s.option(widgets.DeviceSelect, 'conntrack_iface', _('Conntrack statistics interfaces'), _('Select monitored client interfaces such as br-lan. Other interfaces use eBPF statistics. Conntrack accounts tracked IP connections, including CPU-forwarded connections. Requires nf_conntrack_acct=1.'));
+        o.multiple = true;
+        o.noaliases = true;
+        o.nobridges = false;
+        o.nocreate = true;
+        o.rmempty = true;
+        o.validate = function (section_id, value) {
+            var monitored = this.map.lookupOption('iface', section_id)[0].formvalue(section_id) || [];
+            monitored = Array.isArray(monitored) ? monitored : [monitored];
+            var selected = Array.isArray(value) ? value : (value ? [value] : []);
+            return selected.every(function (name) { return monitored.indexOf(name) !== -1; }) || _('Each conntrack interface must also be selected for monitoring.');
+        };
+
+        o = s.option(form.ListValue, 'conntrack_interval', _('Conntrack sampling interval'));
+        o.value('1', _('1 second'));
+        o.value('2', _('2 seconds'));
+        o.value('5', _('5 seconds'));
+        o.default = '2';
+        o.rmempty = false;
 
 		o = s.option(form.ListValue, 'log_level', _('Log level'));
 		o.value('trace', 'trace');
@@ -118,6 +144,14 @@ return view.extend({
 		o.placeholder = '/usr/share/bandix-plus';
 		o.default = '/usr/share/bandix-plus';
 		o.rmempty = false;
+
+        o = s.option(form.DummyValue, '_collection_status', _('Conntrack collector status'));
+        var collectionStatus = this.collectionStatus;
+        o.cfgvalue = function () {
+            if (!collectionStatus) return _('Disabled or backend unavailable');
+            if (collectionStatus.error) return collectionStatus.error;
+            return _('Completed dumps: %s; lost event batches: %s; records without counters: %s').format(collectionStatus.completed_dumps, collectionStatus.lost_event_batches, collectionStatus.missing_counter_records);
+        };
 
 		o = s.option(form.DummyValue, 'version', _('Version'));
 		o.cfgvalue = function () {

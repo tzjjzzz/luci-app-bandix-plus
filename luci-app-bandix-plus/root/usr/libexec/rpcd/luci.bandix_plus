@@ -151,6 +151,8 @@ case "$1" in
 		json_init
 		json_add_object "getHealth"
 		json_close_object
+		json_add_object "getCollectionStatus"
+		json_close_object
 		json_add_object "getSnapshot"
 		json_close_object
 		json_add_object "getOverview"
@@ -247,7 +249,8 @@ case "$1" in
 		BASE="$(bplus_base)"
 		case "$2" in
 			getHealth) bplus_get "$BASE/api/health" ;;
-			getSnapshot) bplus_get "$BASE/api/snapshot" ;;
+			getCollectionStatus) bplus_get "$BASE/api/collection_status" ;;
+            getSnapshot) bplus_get "$BASE/api/snapshot" ;;
 			getOverview)
 				input=""
 				read -t 1 -r input || true

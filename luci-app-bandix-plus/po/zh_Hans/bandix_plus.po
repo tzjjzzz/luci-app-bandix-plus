@@ -682,3 +682,39 @@ msgstr "有更新"
 
 msgid "Update available, click to go to settings"
 msgstr "有更新，点击前往设置"
+
+msgid "Automatically exclude rate-limited traffic from offload"
+msgstr "自动排除限速流量的卸载"
+
+msgid "Apply active interface and device limits through the CPU. Existing connections of newly excluded devices are interrupted. Firewall changes are reconciled every 5 seconds."
+msgstr "让生效的接口和设备限速通过 CPU 执行。新排除设备的现有连接会中断。每 5 秒检查并恢复防火墙规则。"
+
+msgid "Conntrack statistics interfaces"
+msgstr "使用 conntrack 统计的接口"
+
+msgid "Select monitored client interfaces such as br-lan. Other interfaces use eBPF statistics. Conntrack accounts tracked IP connections, including CPU-forwarded connections. Requires nf_conntrack_acct=1."
+msgstr "选择已监控的客户端接口，例如 br-lan。其余接口使用 eBPF 统计。conntrack 统计受跟踪的 IP 连接，包括 CPU 转发连接。需要 nf_conntrack_acct=1。"
+
+msgid "Each conntrack interface must also be selected for monitoring."
+msgstr "conntrack 接口必须同时选入监控接口。"
+
+msgid "Conntrack sampling interval"
+msgstr "conntrack 采样周期"
+
+msgid "1 second"
+msgstr "1 秒"
+
+msgid "2 seconds"
+msgstr "2 秒"
+
+msgid "5 seconds"
+msgstr "5 秒"
+
+msgid "Conntrack collector status"
+msgstr "conntrack 采集状态"
+
+msgid "Disabled or backend unavailable"
+msgstr "未启用或后端尚未就绪"
+
+msgid "Completed dumps: %s; lost event batches: %s; records without counters: %s"
+msgstr "完成采样 %s 次；丢失事件批次 %s；缺少计数器的记录 %s"
